@@ -27,8 +27,8 @@ import { calculateUmbrella, type UmbrellaInput } from "./umbrella";
  *   (8.75%, 33.75%, 39.35% to 2025/26; 10.75%, 35.75%, 39.35% from 2026/27).
  *   Dividends are taxed with UK bands, also for Scottish taxpayers.
  *
- * Fixtures that use features with an open question are avoided on purpose:
- * umbrella employer pension and relief-at-source pensions with dividends (#54).
+ * Umbrella employer pension (#57) and relief-at-source pensions with dividends
+ * (#54) have their own hand-worked tests in scenarios.test.ts.
  */
 
 type Expected = Partial<Record<

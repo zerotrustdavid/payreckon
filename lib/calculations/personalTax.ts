@@ -1,13 +1,13 @@
 import type {
   NICategoryLetter,
   StudentLoanPlan,
-  TaxBand,
   TaxRegion,
   TaxYearRates,
 } from "../constants/types";
 import { dividendTax, type DividendTaxResult } from "./dividendTax";
 import {
   chargeBands,
+  extendBasicRateLimit,
   personalAllowance,
   type BandCharge,
   type IncomeTaxResult,
@@ -50,25 +50,6 @@ export interface PersonalTaxResult {
   totalTax: number;
   /** The region actually used, after any tax-code prefix override. */
   region: TaxRegion;
-}
-
-/**
- * Applies a relief-at-source pension band extension.
- *
- * Contributions paid from taxed pay extend the **basic rate limit** by the gross
- * contribution, which lifts every threshold above it too. Bands below the basic
- * rate (Scotland's starter band) are unaffected.
- */
-function extendBasicRateBand(bands: TaxBand[], extension: number): TaxBand[] {
-  if (extension <= 0) return bands;
-  const basicIndex = bands.findIndex((band) => band.name === "Basic rate");
-  if (basicIndex === -1) return bands;
-
-  return bands.map((band, index) =>
-    index >= basicIndex && Number.isFinite(band.taxableUpTo)
-      ? { ...band, taxableUpTo: band.taxableUpTo + extension }
-      : band,
-  );
 }
 
 /**
@@ -146,6 +127,7 @@ export function personalTax(
       dividendTaxResult = dividendTax(nonDividendIncome, dividends, rates, {
         ...allowanceOptions,
         codeAllowance: 0,
+        basicRateLimitExtension: reliefAtSourceGross,
       });
     } else {
       const allowance = personalAllowance(
@@ -154,7 +136,7 @@ export function personalTax(
         allowanceOptions,
       );
       const taxableIncome = Math.max(0, nonDividendIncome - allowance);
-      const bands = extendBasicRateBand(baseBands, pension?.bandExtension ?? 0);
+      const bands = extendBasicRateLimit(baseBands, reliefAtSourceGross);
       const charges = chargeBands(taxableIncome, bands);
 
       incomeTaxResult = {
@@ -166,6 +148,7 @@ export function personalTax(
       dividendTaxResult = dividendTax(nonDividendIncome, dividends, rates, {
         ...allowanceOptions,
         adjustedNetIncome,
+        basicRateLimitExtension: reliefAtSourceGross,
       });
     }
   }

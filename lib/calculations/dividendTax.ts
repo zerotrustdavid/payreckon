@@ -1,5 +1,10 @@
 import type { TaxYearRates } from "../constants/types";
-import { personalAllowance, type AllowanceOptions, type BandCharge } from "./incomeTax";
+import {
+  extendBasicRateLimit,
+  personalAllowance,
+  type AllowanceOptions,
+  type BandCharge,
+} from "./incomeTax";
 
 export interface DividendTaxResult {
   total: number;
@@ -20,7 +25,14 @@ export interface DividendTaxResult {
  *      according to where it stacks on top of non-dividend income.
  *
  * Scottish taxpayers pay Scottish rates on earned income but **UK** rates and UK
- * band thresholds on dividends, so this always uses `ukBands` regardless of region.
+ * band thresholds on dividends, so this always uses `ukBands` regardless of region
+ * (Income Tax Act 2007 s13(5)).
+ *
+ * A relief-at-source pension contribution extends those UK limits for dividends
+ * too: dividends within the basic rate limit are charged at the dividend
+ * ordinary rate (ITA 2007 s13(1) and (4)), and FA 2004 s192(4) increases that
+ * limit and the higher rate limit by the gross contribution.
+ * https://www.legislation.gov.uk/ukpga/2007/3/section/13
  */
 export interface DividendTaxOptions extends AllowanceOptions {
   /**
@@ -29,6 +41,11 @@ export interface DividendTaxOptions extends AllowanceOptions {
    * relief-at-source pension contribution reduce adjusted net income.
    */
   adjustedNetIncome?: number;
+  /**
+   * Gross relief-at-source pension contribution. Raises the UK basic and higher
+   * rate limits that dividends are charged against (FA 2004 s192(4)).
+   */
+  basicRateLimitExtension?: number;
 }
 
 export function dividendTax(
@@ -64,7 +81,14 @@ export function dividendTax(
   let allowanceLeft = divAllowance;
   let total = 0;
 
-  rates.incomeTax.ukBands.forEach((band, index) => {
+  const bands = extendBasicRateLimit(
+    rates.incomeTax.ukBands,
+    Number.isFinite(options.basicRateLimitExtension)
+      ? (options.basicRateLimitExtension as number)
+      : 0,
+  );
+
+  bands.forEach((band, index) => {
     if (remaining <= 0) return;
 
     const capacity = band.taxableUpTo - position;
