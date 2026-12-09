@@ -12,13 +12,15 @@ import { TextareaField } from "../ui/TextareaField";
 
 const LEGAL_PATHS = ["/privacy", "/cookies", "/terms", "/accessibility"];
 
-/** Rendered text with tags removed and entities decoded, for wording checks. */
+/**
+ * The visible text of rendered markup, for wording checks. Parsed by the DOM
+ * rather than stripped with a pattern, with curly quotes made straight.
+ */
 function text(html: string) {
-  return html
-    .replace(/<[^>]+>/g, "")
-    .replace(/&#x27;|&rsquo;|’/g, "'")
-    .replace(/&quot;|&ldquo;|&rdquo;/g, '"')
-    .replace(/&amp;/g, "&")
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return (doc.body.textContent ?? "")
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
     .replace(/\s+/g, " ");
 }
 
