@@ -3,6 +3,19 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.2.1] - 2026-12-09
+
+No change to any figure.
+
+### Changed
+- **Framework and dependency updates.** Next.js 16.5.1 and React 19.3.1, plus
+  minor and patch updates to Tailwind CSS, Vite, sharp and the type packages.
+  Major upgrades (ESLint 10, TypeScript 7) will be assessed separately.
+- **One fewer dependency install script.** `unrs-resolver` 1.13.0 no longer has
+  a postinstall, so it is removed from the install-script allowlist. If it
+  gains one again, `npm run check:install-scripts` will fail and flag it for
+  review.
+
 ## [3.2.0] - 2026-12-09
 
 ### Removed

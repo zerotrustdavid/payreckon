@@ -32,14 +32,6 @@ const ALLOWED = new Map([
     "node_modules/fsevents",
     "macOS file watching, optional and never installed on Linux CI or on the deployment builder.",
   ],
-  [
-    "node_modules/unrs-resolver",
-    "Native binding loader behind eslint-import-resolver-typescript, itself behind eslint-config-next. " +
-      "Its postinstall resolves the platform binary that npm has already installed via optionalDependencies " +
-      "and exits. It only reaches the network when that resolution fails, which is the --no-optional case. " +
-      "Verified as a no-op here: running it changed nothing on disk, and a full --ignore-scripts install " +
-      "still passes lint, tests and build.",
-  ],
 ]);
 
 const lock = JSON.parse(readFileSync(join(ROOT, "package-lock.json"), "utf8"));
