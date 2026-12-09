@@ -3,6 +3,45 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - 2026-12-09
+
+The feedback form now sends through the site's own server route, the homepage
+is restructured, and the repository has been through a security hardening
+pass. No figures change in any calculator.
+
+### Changed
+- **Feedback goes through the site's own `/api/feedback` route and Resend,**
+  replacing the direct browser-to-Web3Forms post. The form reports success only
+  once a message has actually been accepted for sending, and reports a real
+  failure otherwise rather than an optimistic "sent". The sending key is
+  server-only; nothing publishable ships in the bundle any more. The route
+  accepts same-origin JSON only, keeps the hidden honeypot field, and is
+  rate-limited per server instance. Every other page still prerenders.
+- Feedback is delivered to a dedicated PayReckon mailbox.
+- The homepage's content sections are editorial rows rather than a grid of
+  cards. The hero's illustrative figures are computed by the real tax engine,
+  not typed in, and show the deductions that actually apply to the example.
+- Next.js upgraded to 16.4.6, with the test toolchain (vitest 5, vite,
+  jsdom) brought up to date.
+
+### Added
+- Security headers on every route: a Content-Security-Policy, HSTS,
+  `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and
+  `Permissions-Policy`. The framework is no longer advertised.
+- `/.well-known/security.txt` (RFC 9116), pointing at `SECURITY.md`.
+- `SECURITY.md` and `LICENSE.md`.
+- Continuous integration: lint, tests, the palette checks, a production
+  build, a high-severity dependency audit and a secret scan on every pull
+  request.
+- `npm run check:install-scripts`, which fails if a dependency gains an
+  install script that has not been reviewed. Installs in CI and on Vercel run
+  with `--ignore-scripts`.
+
+### Fixed
+- A horizontal scroll at 320px viewport width.
+- Dependency advisories cleared as they were published; none was in
+  code that ships to the browser.
+
 ## [3.0.0] - 2026-08-04
 
 Re-themed again, away from the cream and gold. Visitor feedback was that the
