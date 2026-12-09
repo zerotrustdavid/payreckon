@@ -19,15 +19,12 @@ export const runtime = "nodejs";
 // it, as this one is, can only send from an address on it.
 const FROM = process.env.FEEDBACK_FROM ?? "PayReckon <feedback@payreckon.co.uk>";
 
-// david@invisionsolutions.co.uk, not a payreckon.co.uk address: it is the
-// one destination this project has independent evidence is a real, read
-// mailbox (SECURITY.md's own disclosure contact), after
-// payreckon@invisionsolutions.co.uk was found to bounce outright —
-// "Recipient address rejected: Address does not exist" — on a real send
-// through this exact route. Override with FEEDBACK_TO once a dedicated,
-// confirmed-working mailbox exists; do not restore the old address without
-// first confirming it is real.
-const TO = process.env.FEEDBACK_TO ?? "david@invisionsolutions.co.uk";
+// This mailbox once bounced outright ("Recipient address rejected: Address
+// does not exist") on a real send through this route, after months of being
+// assumed to work. It was then created, and a Resend send to it was confirmed
+// "delivered" before it became the default again. Confirm delivery the same
+// way before pointing this anywhere else.
+const TO = process.env.FEEDBACK_TO ?? "payreckon@invisionsolutions.co.uk";
 
 // Per-instance, see RateLimiter's own note on what this does and does not
 // guarantee across Vercel's multiple concurrent instances.
