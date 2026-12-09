@@ -75,3 +75,23 @@ describe("dividendTax — band boundaries", () => {
     expect(upper?.amount).toBeCloseTo(1_000, 6);
   });
 });
+
+describe("dividendTax — adjusted net income for the allowance taper", () => {
+  const rates2627 = getRates("2026/27");
+
+  it("tapers the personal allowance on the adjusted net income it is given", () => {
+    // Adjusted net income 102,570 takes 1,285 off the allowance: 11,285 left.
+    // Salary 12,570 uses all of it, leaving 1,285 of salary in the basic band.
+    // Basic band room 37,700 - 1,285 = 36,415: 500 at 0%, 35,915 x 10.75% = 3,860.8625.
+    // The other 63,585 at 35.75% = 22,731.6375. Total 26,592.50.
+    const result = dividendTax(12_570, 100_000, rates2627, { adjustedNetIncome: 102_570 });
+    expect(result.total).toBeCloseTo(26_592.5, 6);
+  });
+
+  it("measures the taper on salary plus dividends when not told otherwise", () => {
+    // 112,570 takes 6,285 off the allowance, so 6,285 of salary is taxable.
+    // Basic band room 31,415: 500 at 0%, 30,915 x 10.75% = 3,323.3625.
+    // The other 68,585 at 35.75% = 24,519.1375. Total 27,842.50.
+    expect(dividendTax(12_570, 100_000, rates2627).total).toBeCloseTo(27_842.5, 6);
+  });
+});

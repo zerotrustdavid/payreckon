@@ -10,6 +10,12 @@ import type { TaxYearRates } from "../constants/types";
  *    occupational/workplace scheme.
  *  • relief-at-source — paid from net pay; the provider reclaims basic-rate relief,
  *    and higher-rate relief is given by extending the basic-rate band.
+ *
+ * Contributions are always expressed gross: the amount that reaches the pension.
+ * Under relief at source the member pays that amount less basic-rate tax and the
+ * provider claims the difference from HMRC (PTM044210, PTM044220; gov.uk "Tax on
+ * your private pension contributions"). Members on the 19% Scottish starter rate
+ * and non-taxpayers still get relief at the full basic rate.
  */
 export type PensionMethod = "none" | "salary-sacrifice" | "net-pay" | "relief-at-source";
 
@@ -37,6 +43,33 @@ export interface PensionResult {
   /** Basic-rate band extension for relief-at-source schemes. */
   bandExtension: number;
   totalContribution: number;
+  /**
+   * Cash that leaves the member's pay. Equal to `employeeContribution` except
+   * under relief at source, where it is net of basic-rate relief.
+   */
+  memberCost: number;
+  /** Basic-rate relief the provider claims from HMRC under relief at source. */
+  reliefAtSourceTopUp: number;
+}
+
+/**
+ * Relief at source is given at "the relevant rate" (PTM044220): the basic rate for
+ * the member's part of the UK. The Scottish basic rate equals the UK basic rate in
+ * every supported year, which pension.test.ts checks, so one rate serves all
+ * members. If a future year splits them, that test fails and this must take a region.
+ */
+function reliefAtSourceRate(rates: TaxYearRates): number {
+  const basic = rates.incomeTax.ukBands.find((band) => band.name === "Basic rate");
+  if (!basic) {
+    throw new Error(`No UK basic rate band in the ${rates.taxYear} rates`);
+  }
+  return basic.rate;
+}
+
+/** Explains relief at source in a result's notes. */
+export function reliefAtSourceNote(rates: TaxYearRates): string {
+  const percent = Math.round(reliefAtSourceRate(rates) * 100);
+  return `Relief at source: you pay your pension contribution less ${percent}% basic-rate tax relief, which your provider claims from HMRC and adds to your pension. Any higher-rate relief is reflected in the income tax figure, but you claim it through Self Assessment.`;
 }
 
 /** Earnings the percentage applies to, honouring the qualifying-earnings band. */
@@ -80,6 +113,8 @@ export function pensionContributions(
     niRelievedAmount: 0,
     bandExtension: 0,
     totalContribution: 0,
+    memberCost: 0,
+    reliefAtSourceTopUp: 0,
   };
 
   if (input.method === "none") return empty;
@@ -96,6 +131,7 @@ export function pensionContributions(
     employeeContribution,
     employerContribution,
     totalContribution: employeeContribution + employerContribution,
+    memberCost: employeeContribution,
   };
 
   switch (input.method) {
@@ -113,6 +149,8 @@ export function pensionContributions(
       // higher-rate relief comes from extending the basic-rate band by the
       // grossed-up contribution.
       result.bandExtension = employeeContribution;
+      result.reliefAtSourceTopUp = employeeContribution * reliefAtSourceRate(rates);
+      result.memberCost = employeeContribution - result.reliefAtSourceTopUp;
       break;
   }
 

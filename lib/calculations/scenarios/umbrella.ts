@@ -4,7 +4,11 @@ import type {
   TaxRegion,
   TaxYearRates,
 } from "../../constants/types";
-import { pensionContributions, type PensionMethod } from "../pension";
+import {
+  pensionContributions,
+  reliefAtSourceNote,
+  type PensionMethod,
+} from "../pension";
 import { personalTax } from "../personalTax";
 import type { BreakdownLine, CalculatorResult } from "./types";
 
@@ -179,7 +183,7 @@ export function calculateUmbrella(
     personal.dividendTax.total -
     personal.nationalInsurance -
     personal.studentLoan.total -
-    pension.employeeContribution +
+    pension.memberCost +
     (input.otherIncome ?? 0) +
     (input.otherDividends ?? 0) -
     accruedHoliday;
@@ -253,11 +257,11 @@ export function calculateUmbrella(
           },
         ]
       : []),
-    ...(pension.employeeContribution > 0
+    ...(pension.memberCost > 0
       ? [
           {
             label: "Pension contributions",
-            amount: pension.employeeContribution,
+            amount: pension.memberCost,
             kind: "deduction" as const,
           },
         ]
@@ -311,6 +315,9 @@ export function calculateUmbrella(
       ? "Holiday pay is accrued and retained by the umbrella until you take leave."
       : "Holiday pay is paid with each payment (rolled up), so it is already in your take-home.",
   ];
+  if (pension.reliefAtSourceTopUp > 0) {
+    notes.push(reliefAtSourceNote(rates));
+  }
 
   const warnings: string[] = [];
   if (personal.studentLoan.planUnavailable) {
@@ -328,7 +335,7 @@ export function calculateUmbrella(
       { label: "National Insurance", value: personal.nationalInsurance },
       { label: "Employment costs", value: costs.total },
       { label: "Student loan", value: personal.studentLoan.total },
-      { label: "Pension", value: pension.employeeContribution + accruedHoliday },
+      { label: "Pension", value: pension.memberCost + accruedHoliday },
     ],
     lines,
     takeHome,

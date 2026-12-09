@@ -310,3 +310,100 @@ describe("cross-scenario consistency", () => {
     }
   });
 });
+
+describe("relief at source", () => {
+  // Hand-worked 2026/27 figures. The contribution percentage is the gross amount
+  // reaching the pension; the member pays 80% of it and the provider claims 20%
+  // from HMRC. With higher-rate relief given through the wider basic-rate band,
+  // a member ends up exactly where a net-pay member does.
+  const paye = (salary: number, method: "net-pay" | "relief-at-source", percent: number) =>
+    calculatePaye(
+      { salary, pensionMethod: method, employeePensionPercent: percent, employerPensionPercent: 0 },
+      rates,
+    );
+
+  it("deducts only the member's net payment from take-home", () => {
+    // Gross 1,500, member pays 1,200. Tax (30,000 - 12,570) x 20% = 3,486;
+    // NI (30,000 - 12,570) x 8% = 1,394.40.
+    // Take-home 30,000 - 3,486 - 1,394.40 - 1,200 = 23,919.60.
+    const r = paye(30_000, "relief-at-source", 5);
+    expect(r.takeHome).toBeCloseTo(23_919.6, 6);
+    // Total capital includes the 300 the provider claims: 23,919.60 + 1,500.
+    expect(r.totalCapital).toBeCloseTo(25_419.6, 6);
+    expect(r.notes.some((note) => note.startsWith("Relief at source"))).toBe(true);
+    const summed = r.chartSegments.reduce((s, seg) => s + seg.value, 0);
+    expect(summed).toBeCloseTo(30_000, 6);
+  });
+
+  it("matches net pay for a basic-rate taxpayer", () => {
+    expect(paye(30_000, "relief-at-source", 5).takeHome).toBeCloseTo(
+      paye(30_000, "net-pay", 5).takeHome,
+      6,
+    );
+  });
+
+  it("matches net pay for a higher-rate taxpayer", () => {
+    // Gross 6,000, member pays 4,800. Basic band 37,700 + 6,000 = 43,700.
+    // Tax 43,700 x 20% + (47,430 - 43,700) x 40% = 8,740 + 1,492 = 10,232.
+    // NI 3,016 + 194.60 = 3,210.60. Take-home 60,000 - 10,232 - 3,210.60 - 4,800.
+    const r = paye(60_000, "relief-at-source", 10);
+    expect(r.takeHome).toBeCloseTo(41_757.4, 6);
+    expect(paye(60_000, "net-pay", 10).takeHome).toBeCloseTo(41_757.4, 6);
+  });
+
+  it("keeps the full personal allowance when the gross contribution brings income to £100,000 or less", () => {
+    // Gross 11,000 takes adjusted net income to 99,000, so no taper.
+    // Tax 48,700 x 20% + (97,430 - 48,700) x 40% = 9,740 + 19,492 = 29,232.
+    // NI 3,016 + (110,000 - 50,270) x 2% = 4,210.60.
+    // Take-home 110,000 - 29,232 - 4,210.60 - 8,800 = 67,757.40.
+    const r = paye(110_000, "relief-at-source", 10);
+    expect(r.personal.adjustedNetIncome).toBeCloseTo(99_000, 6);
+    expect(r.personal.incomeTax.allowance).toBe(12_570);
+    expect(r.personal.incomeTax.total).toBeCloseTo(29_232, 6);
+    expect(r.takeHome).toBeCloseTo(67_757.4, 6);
+    expect(paye(110_000, "net-pay", 10).takeHome).toBeCloseTo(67_757.4, 6);
+  });
+
+  it("applies to umbrella workers the same way", () => {
+    const umbrella = (pensionMethod: "net-pay" | "relief-at-source") =>
+      calculateUmbrella(
+        {
+          assignmentIncome: ASSIGNMENT,
+          umbrellaMargin: 1_150,
+          pensionMethod,
+          employeePensionPercent: 5,
+        },
+        rates,
+      );
+    const ras = umbrella("relief-at-source");
+    expect(ras.takeHome).toBeCloseTo(umbrella("net-pay").takeHome, 6);
+    expect(ras.notes.some((note) => note.startsWith("Relief at source"))).toBe(true);
+    const summed = ras.chartSegments.reduce((s, seg) => s + seg.value, 0);
+    expect(summed).toBeCloseTo(ras.grossInput, 6);
+  });
+
+  it("applies to a limited company director's salary", () => {
+    const company = (pensionMethod: "none" | "relief-at-source") =>
+      calculateLimitedCompany(
+        {
+          revenue: ASSIGNMENT,
+          salaryStrategy: "personal-allowance",
+          pensionMethod,
+          employeePensionPercent: 10,
+        },
+        rates,
+      );
+    const none = company("none");
+    const ras = company("relief-at-source");
+    // Gross 10% x 12,570 = 1,257 reaches the pension, of which the member pays
+    // 1,005.60 and the provider claims 251.40.
+    expect(ras.totalCapital - ras.takeHome - (none.totalCapital - none.takeHome)).toBeCloseTo(
+      1_257,
+      6,
+    );
+    expect(ras.personal.adjustedNetIncome).toBeCloseTo(none.personal.adjustedNetIncome - 1_257, 6);
+    expect(ras.notes.some((note) => note.startsWith("Relief at source"))).toBe(true);
+    const summed = ras.chartSegments.reduce((s, seg) => s + seg.value, 0);
+    expect(summed).toBeCloseTo(ras.grossInput, 6);
+  });
+});

@@ -95,7 +95,14 @@ export function personalTax(
   // attracts relief by deduction (salary sacrifice or a net-pay scheme).
   const taxRelief = pension?.taxRelievedAmount ?? 0;
   const nonDividendIncome = Math.max(0, earned + other - taxRelief);
-  const adjustedNetIncome = Math.max(0, earned + other + dividends - taxRelief);
+  // Adjusted net income also takes off the grossed-up relief-at-source
+  // contribution (gov.uk "Personal Allowances: adjusted net income"), which
+  // matters for the personal allowance taper above £100,000.
+  const reliefAtSourceGross = pension?.bandExtension ?? 0;
+  const adjustedNetIncome = Math.max(
+    0,
+    earned + other + dividends - taxRelief - reliefAtSourceGross,
+  );
 
   const allowanceOptions = {
     blindPersons: input.blindPersons,
@@ -156,12 +163,10 @@ export function personalTax(
         taxableIncome,
         bands: charges,
       };
-      dividendTaxResult = dividendTax(
-        nonDividendIncome,
-        dividends,
-        rates,
-        allowanceOptions,
-      );
+      dividendTaxResult = dividendTax(nonDividendIncome, dividends, rates, {
+        ...allowanceOptions,
+        adjustedNetIncome,
+      });
     }
   }
 

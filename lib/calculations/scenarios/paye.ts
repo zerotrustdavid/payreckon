@@ -4,7 +4,11 @@ import type {
   TaxRegion,
   TaxYearRates,
 } from "../../constants/types";
-import { pensionContributions, type PensionMethod } from "../pension";
+import {
+  pensionContributions,
+  reliefAtSourceNote,
+  type PensionMethod,
+} from "../pension";
 import { personalTax } from "../personalTax";
 import type { BreakdownLine, CalculatorResult } from "./types";
 
@@ -90,7 +94,7 @@ export function calculatePaye(
     Math.max(0, input.otherIncome || 0) +
     Math.max(0, input.otherDividends || 0) -
     personal.totalTax -
-    pension.employeeContribution;
+    pension.memberCost;
 
   const totalCapital =
     takeHome + pension.employeeContribution + pension.employerContribution;
@@ -136,11 +140,11 @@ export function calculatePaye(
           },
         ]
       : []),
-    ...(pension.employeeContribution > 0
+    ...(pension.memberCost > 0
       ? [
           {
             label: "Pension contributions",
-            amount: pension.employeeContribution,
+            amount: pension.memberCost,
             kind: "deduction" as const,
           },
         ]
@@ -202,6 +206,9 @@ export function calculatePaye(
   if (pension.employerContribution > 0) {
     notes.push("Employer pension contributions count towards total capital, not take-home.");
   }
+  if (pension.reliefAtSourceTopUp > 0) {
+    notes.push(reliefAtSourceNote(rates));
+  }
 
   const warnings: string[] = [];
   if (personal.studentLoan.planUnavailable) {
@@ -218,7 +225,7 @@ export function calculatePaye(
       { label: "Income tax", value: personal.incomeTax.total + personal.dividendTax.total },
       { label: "National Insurance", value: personal.nationalInsurance },
       { label: "Student loan", value: personal.studentLoan.total },
-      { label: "Pension", value: pension.employeeContribution },
+      { label: "Pension", value: pension.memberCost },
     ],
     lines,
     takeHome,

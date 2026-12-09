@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getRates } from "../constants";
+import { dividendTax } from "./dividendTax";
 import { pensionContributions } from "./pension";
 import { personalTax } from "./personalTax";
 
@@ -157,5 +158,43 @@ describe("personalTax — allowances", () => {
     expect(receiving.incomeTax.allowance - transferring.incomeTax.allowance).toBe(
       2_520,
     );
+  });
+});
+
+describe("personalTax — relief at source and adjusted net income", () => {
+  it("takes the grossed-up contribution off adjusted net income", () => {
+    // gov.uk "Personal Allowances: adjusted net income": relief-at-source
+    // contributions come off at their grossed-up amount. 110,000 - 10,000 = 100,000,
+    // so the personal allowance is not tapered at all.
+    const pension = pensionContributions(110_000, rates, {
+      method: "relief-at-source",
+      basis: "fixed",
+      value: 10_000,
+    });
+    const result = personalTax({ earnedIncome: 110_000, pension }, rates);
+    expect(result.adjustedNetIncome).toBe(100_000);
+    expect(result.incomeTax.allowance).toBe(12_570);
+    // Taxable 97,430; basic band 47,700: 9,540 + (97,430 - 47,700) x 40% = 29,432.
+    expect(result.incomeTax.total).toBeCloseTo(29_432, 6);
+  });
+
+  it("uses the same adjusted net income for the dividend allowance taper", () => {
+    // 12,570 + 100,000 - 5,000 = 107,570. The dividend calculation must taper the
+    // allowance on that figure, not on salary plus dividends (112,570).
+    const pension = pensionContributions(12_570, rates, {
+      method: "relief-at-source",
+      basis: "fixed",
+      value: 5_000,
+    });
+    const result = personalTax(
+      { earnedIncome: 12_570, dividendIncome: 100_000, pension },
+      rates,
+    );
+    expect(result.adjustedNetIncome).toBe(107_570);
+    expect(result.incomeTax.allowance).toBe(8_785);
+    expect(result.dividendTax.total).toBe(
+      dividendTax(12_570, 100_000, rates, { adjustedNetIncome: 107_570 }).total,
+    );
+    expect(result.dividendTax.total).not.toBe(dividendTax(12_570, 100_000, rates).total);
   });
 });

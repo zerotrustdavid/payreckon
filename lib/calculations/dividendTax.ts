@@ -22,11 +22,20 @@ export interface DividendTaxResult {
  * Scottish taxpayers pay Scottish rates on earned income but **UK** rates and UK
  * band thresholds on dividends, so this always uses `ukBands` regardless of region.
  */
+export interface DividendTaxOptions extends AllowanceOptions {
+  /**
+   * Income the personal allowance taper is measured on. Defaults to
+   * non-dividend income plus dividends; pass it when reliefs such as a
+   * relief-at-source pension contribution reduce adjusted net income.
+   */
+  adjustedNetIncome?: number;
+}
+
 export function dividendTax(
   nonDividendIncome: number,
   dividends: number,
   rates: TaxYearRates,
-  options: AllowanceOptions = {},
+  options: DividendTaxOptions = {},
 ): DividendTaxResult {
   const earned = Math.max(
     0,
@@ -35,7 +44,10 @@ export function dividendTax(
   const divs = Math.max(0, Number.isFinite(dividends) ? dividends : 0);
   if (divs === 0) return { total: 0, bands: [] };
 
-  const allowance = personalAllowance(earned + divs, rates, options);
+  const taperIncome = Number.isFinite(options.adjustedNetIncome)
+    ? Math.max(0, options.adjustedNetIncome as number)
+    : earned + divs;
+  const allowance = personalAllowance(taperIncome, rates, options);
   const { allowance: divAllowance, ordinaryRate, upperRate, additionalRate } =
     rates.dividendTax;
   const dividendRates = [ordinaryRate, upperRate, additionalRate];

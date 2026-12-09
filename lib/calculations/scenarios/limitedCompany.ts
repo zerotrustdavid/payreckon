@@ -6,7 +6,11 @@ import type {
 } from "../../constants/types";
 import { corporationTax } from "../corporationTax";
 import { employerNI } from "../nationalInsurance";
-import { pensionContributions, type PensionMethod } from "../pension";
+import {
+  pensionContributions,
+  reliefAtSourceNote,
+  type PensionMethod,
+} from "../pension";
 import { personalTax } from "../personalTax";
 import type { BreakdownLine, CalculatorResult } from "./types";
 
@@ -146,7 +150,7 @@ export function calculateLimitedCompany(
     Math.max(0, input.otherDividends || 0);
 
   const takeHome =
-    personalGrossReceipts - personal.totalTax - pension.employeeContribution;
+    personalGrossReceipts - personal.totalTax - pension.memberCost;
 
   const badrGain = Math.max(0, input.badrGain || 0);
   const badrTax = badrGain * rates.badrRate;
@@ -261,6 +265,9 @@ export function calculateLimitedCompany(
       ? "Employment Allowance claimed against employer's National Insurance."
       : "Employment Allowance not claimed — a company whose only employee is a single director is not eligible.",
   ];
+  if (pension.reliefAtSourceTopUp > 0) {
+    notes.push(reliefAtSourceNote(rates));
+  }
   if (sharePercent < 100) {
     notes.push(`Dividends shown are your ${sharePercent}% share of distributed profit.`);
   }
@@ -290,7 +297,7 @@ export function calculateLimitedCompany(
         value: netEmployerNI + personal.nationalInsurance,
       },
       { label: "Student loan", value: personal.studentLoan.total },
-      { label: "Pension", value: pension.employeeContribution + companyPension },
+      { label: "Pension", value: pension.memberCost + companyPension },
       {
         // Revenue that never reaches you as income: business expenses, profit
         // left in the company, and any co-owner's share of the dividends.
