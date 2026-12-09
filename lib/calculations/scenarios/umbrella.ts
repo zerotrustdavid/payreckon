@@ -188,10 +188,12 @@ export function calculateUmbrella(
     (input.otherDividends ?? 0) -
     accruedHoliday;
 
-  const totalCapital =
-    takeHome + pension.employeeContribution + pension.employerContribution + accruedHoliday;
+  // Employer pension is paid out of the assignment rate into your own pension:
+  // it is part of your capital, not a tax.
+  const pensionCapital = pension.employeeContribution + employerPension;
+  const totalCapital = takeHome + pensionCapital + accruedHoliday;
 
-  const totalTax = costs.total - margin + personal.totalTax;
+  const totalTax = employerNI + apprenticeshipLevy + personal.totalTax;
 
   const lines: BreakdownLine[] = [
     { label: "Assignment income", amount: assignment, kind: "subtotal" },
@@ -277,18 +279,18 @@ export function calculateUmbrella(
         ]
       : []),
     { label: "Take home", amount: takeHome, kind: "total" },
-    ...(pension.totalContribution > 0 || accruedHoliday > 0
+    ...(pensionCapital > 0 || accruedHoliday > 0
       ? [
           {
             label: "Other additions",
-            amount: pension.totalContribution + accruedHoliday,
+            amount: pensionCapital + accruedHoliday,
             kind: "addition" as const,
             children: [
-              ...(pension.totalContribution > 0
+              ...(pensionCapital > 0
                 ? [
                     {
                       label: "Pension contributions",
-                      amount: pension.totalContribution,
+                      amount: pensionCapital,
                       kind: "addition" as const,
                     },
                   ]
@@ -333,9 +335,9 @@ export function calculateUmbrella(
       { label: "Take home", value: takeHome },
       { label: "Income tax", value: personal.incomeTax.total + personal.dividendTax.total },
       { label: "National Insurance", value: personal.nationalInsurance },
-      { label: "Employment costs", value: costs.total },
+      { label: "Employment costs", value: costs.total - employerPension },
       { label: "Student loan", value: personal.studentLoan.total },
-      { label: "Pension", value: pension.memberCost + accruedHoliday },
+      { label: "Pension", value: pension.memberCost + employerPension + accruedHoliday },
     ],
     lines,
     takeHome,

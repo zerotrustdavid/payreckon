@@ -115,6 +115,53 @@ describe("calculateUmbrella", () => {
   });
 });
 
+describe("umbrella employer pension (#57)", () => {
+  // Worked by hand (2026/27): £100,000 assignment, £1,040 margin, levy on,
+  // 3% employer pension, holiday pay rolled up.
+  //   G solves 98,960 = G + 15% x (G - 5,000) + 0.5% x G + 3% x G
+  //   G = 99,710 / 1.185 = 84,143.46
+  //   Employer NI (84,143.46 - 5,000) x 15% = 11,871.52; levy 420.72
+  //   Employer pension 3% x 84,143.46 = 2,524.30
+  //   Income tax 7,540 + (84,143.46 - 50,270) x 40% = 21,089.38
+  //   Employee NI 3,016 + (84,143.46 - 50,270) x 2% = 3,693.47
+  //   Take-home 84,143.46 - 21,089.38 - 3,693.47 = 59,360.61
+  //   Total capital 59,360.61 + 2,524.30 = 61,884.91
+  //   Tax 11,871.52 + 420.72 + 21,089.38 + 3,693.47 = 37,075.09
+  const input = {
+    assignmentIncome: 100_000,
+    umbrellaMargin: 1_040,
+    applyApprenticeshipLevy: true,
+    employerPensionPercent: 3,
+  };
+  const r = calculateUmbrella(input, rates);
+  const pence = (value: number) => Math.round(value * 100);
+
+  it("counts employer pension in total capital, not in tax", () => {
+    expect(pence(r.takeHome)).toBe(5_936_061);
+    expect(pence(r.totalCapital)).toBe(6_188_491);
+    expect(pence(r.totalTax)).toBe(3_707_509);
+  });
+
+  const employerPensionLine = () =>
+    r.lines
+      .find((line) => line.label === "Employment costs")
+      ?.children?.find((line) => line.label === "Employer's pension");
+
+  it("still accounts for every pound of the assignment", () => {
+    const employerPension = employerPensionLine()?.amount ?? 0;
+    expect(r.takeHome + r.totalTax + employerPension + input.umbrellaMargin).toBeCloseTo(
+      input.assignmentIncome,
+      6,
+    );
+    const charted = r.chartSegments.reduce((sum, segment) => sum + segment.value, 0);
+    expect(charted).toBeCloseTo(input.assignmentIncome, 6);
+  });
+
+  it("keeps employer pension visible under employment costs", () => {
+    expect(pence(employerPensionLine()?.amount ?? 0)).toBe(252_430);
+  });
+});
+
 describe("calculateLimitedCompany", () => {
   const base = { revenue: ASSIGNMENT };
 
