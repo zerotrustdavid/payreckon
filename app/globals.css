@@ -15,6 +15,10 @@
  * colour-vision deficiency. Change a colour here and run it.
  */
 :root {
+  /* Dark only. Native controls and scrollbars render dark to match, and
+     browsers' automatic dark modes leave an already-dark page alone. */
+  color-scheme: dark;
+
   --pr-bg: #22262c;
   --pr-surface: #2a2f36;
   --pr-surface-2: #333942;

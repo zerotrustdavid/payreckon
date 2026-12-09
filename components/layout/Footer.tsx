@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { CALCULATORS } from "../../lib/calculations/scenarios";
+import {
+  COMPANY,
+  CONTACT_ADDRESS,
+  REGISTERED_OFFICE_LINE,
+} from "../../lib/company";
 import { LATEST_TAX_YEAR, TAX_YEARS } from "../../lib/constants";
 import { Logo } from "./Logo";
 
@@ -7,6 +12,13 @@ const GUIDES = [
   { href: "/guides/ir35", label: "Understanding IR35" },
   { href: "/guides/umbrella-companies", label: "Umbrella companies" },
   { href: "/guides/limited-companies", label: "Limited companies" },
+];
+
+const LEGAL = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/cookies", label: "Cookies" },
+  { href: "/terms", label: "Terms" },
+  { href: "/accessibility", label: "Accessibility" },
 ];
 
 export function Footer() {
@@ -74,7 +86,39 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-line pt-6">
+        <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6">
+          <nav aria-label="Legal">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {LEGAL.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-sm text-muted transition-colors hover:text-ink"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Statutory company details: The Company, Limited Liability
+              Partnership and Business (Names and Trading Disclosures)
+              Regulations 2015, reg 24 and 25, and the Electronic Commerce
+              (EC Directive) Regulations 2002, reg 6. See lib/company.ts. */}
+          <p className="text-xs leading-relaxed text-faint">
+            PayReckon is run by {COMPANY.legalName}, registered in{" "}
+            {COMPANY.registeredIn}, company number {COMPANY.number}. Registered
+            office: {REGISTERED_OFFICE_LINE}. Email:{" "}
+            <a
+              href={`mailto:${CONTACT_ADDRESS}`}
+              className="break-words underline underline-offset-2 transition-colors hover:text-ink"
+            >
+              {CONTACT_ADDRESS}
+            </a>
+            .
+          </p>
+
           <p className="text-xs leading-relaxed text-faint">
             PayReckon provides estimates for planning purposes only and is not
             financial, tax or legal advice. Figures cover England, Wales, Northern

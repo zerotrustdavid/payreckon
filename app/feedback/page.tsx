@@ -14,8 +14,8 @@ const NOTES = [
     body: "If a number looks wrong, that is the most useful thing you can send. Include the inputs you used and the figure you expected, and it can be checked against the published HMRC rates directly.",
   },
   {
-    title: "Every rate is cited",
-    body: "Before reporting a rate as incorrect, it may be worth checking the guides — each tax year's figures are taken from gov.uk and gov.scot, and the source is cited alongside the calculation.",
+    title: "Every rate has a source",
+    body: "Before reporting a rate as incorrect, it may be worth checking the guides — each tax year's figures are taken from gov.uk and gov.scot, and the source of every rate is cited beside it in PayReckon's published source code.",
   },
   {
     title: "Not a substitute for advice",

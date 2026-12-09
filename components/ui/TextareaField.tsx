@@ -1,4 +1,4 @@
-import { FieldLabel } from "./FieldLabel";
+import { describedBy, FieldLabel, hintIdFor } from "./FieldLabel";
 
 interface TextareaFieldProps {
   id: string;
@@ -39,7 +39,7 @@ export function TextareaField({
         maxLength={maxLength}
         required={required}
         aria-invalid={invalid || undefined}
-        aria-describedby={invalid && errorId ? errorId : undefined}
+        aria-describedby={describedBy(hint && hintIdFor(id), invalid && errorId)}
         className={`w-full resize-y rounded-lg border bg-inset px-3 py-2.5 text-sm leading-relaxed text-ink transition-colors placeholder:text-faint focus:outline-none ${
           invalid
             ? "border-danger focus:border-danger"

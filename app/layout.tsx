@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | PayReckon",
   },
   description:
-    "Compare take-home pay inside IR35 through an umbrella company, outside IR35 through a limited company, and on a permanent salary. Precise HMRC methodology, three tax years.",
+    "Compare take-home pay inside IR35 through an umbrella company, outside IR35 through a limited company, and on a permanent salary, using published HMRC rates for three tax years.",
   keywords: [
     "IR35 calculator",
     "umbrella company calculator",
@@ -25,9 +25,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "PayReckon — UK contractor and salary take-home calculators",
     description:
-      "Work out what you actually keep, whichever way you contract. Inside IR35, outside IR35 and permanent salary, calculated to HMRC methodology.",
+      "Work out what you actually keep, whichever way you contract. Inside IR35, outside IR35 and permanent salary, using published HMRC rates.",
     type: "website",
   },
+  // The site is dark already. This tells the Dark Reader extension not to
+  // darken it a second time, which dropped the logo's bars to 1.43:1 against
+  // their tile. Dark Reader honours this tag for sites with their own dark
+  // theme, checking only that the tag is present (Next omits a meta tag with
+  // empty content, hence the value):
+  // https://github.com/darkreader/darkreader/blob/main/CONTRIBUTING.md
+  other: { "darkreader-lock": "true" },
 };
 
 export default function RootLayout({

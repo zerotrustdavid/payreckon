@@ -1,4 +1,4 @@
-import { FieldLabel } from "./FieldLabel";
+import { describedBy, FieldLabel, hintIdFor } from "./FieldLabel";
 
 interface NumberFieldProps {
   id: string;
@@ -42,6 +42,7 @@ export function NumberField({
           inputMode="decimal"
           value={value}
           placeholder={placeholder}
+          aria-describedby={describedBy(hint && hintIdFor(id))}
           onChange={(e) => onChange(e.target.value)}
           min={min}
           max={max}
