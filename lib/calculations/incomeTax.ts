@@ -1,4 +1,4 @@
-import type { TaxRegion, TaxYearRates } from "../constants/types";
+import type { TaxBand, TaxRegion, TaxYearRates } from "../constants/types";
 
 /** One band's contribution to an income tax bill, for the detailed breakdown table. */
 export interface BandCharge {
@@ -124,4 +124,28 @@ export function incomeTax(
   const total = charges.reduce((sum, band) => sum + band.tax, 0);
 
   return { total, allowance, taxableIncome, bands: charges };
+}
+
+/**
+ * Applies a relief-at-source pension contribution's band extension.
+ *
+ * Finance Act 2004 s192(4) increases the basic rate limit **and** the higher
+ * rate limit by the gross contribution, so every threshold from the basic rate
+ * upwards moves. For a Scottish taxpayer s192(4A) does the same from the
+ * Scottish basic rate limit upwards, leaving the starter band alone.
+ * https://www.legislation.gov.uk/ukpga/2004/12/section/192
+ *
+ * The extension only changes the result where income goes past the basic rate
+ * limit, which is exactly when s192(4) lets it be claimed.
+ */
+export function extendBasicRateLimit(bands: TaxBand[], extension: number): TaxBand[] {
+  if (!(extension > 0)) return bands;
+  const basicIndex = bands.findIndex((band) => band.name === "Basic rate");
+  if (basicIndex === -1) return bands;
+
+  return bands.map((band, index) =>
+    index >= basicIndex && Number.isFinite(band.taxableUpTo)
+      ? { ...band, taxableUpTo: band.taxableUpTo + extension }
+      : band,
+  );
 }
