@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CALCULATORS } from "../../lib/calculations/scenarios";
-import { CURRENT_TAX_YEAR } from "../../lib/constants";
+import { LATEST_TAX_YEAR, TAX_YEARS } from "../../lib/constants";
 import { Logo } from "./Logo";
 
 const GUIDES = [
@@ -62,7 +62,7 @@ export function Footer() {
               Tax data
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Rates for {CURRENT_TAX_YEAR} and the two preceding years, taken from
+              Rates for {TAX_YEARS[0]} to {LATEST_TAX_YEAR}, taken from
               gov.uk and gov.scot and cited in the source.
             </p>
             <Link
