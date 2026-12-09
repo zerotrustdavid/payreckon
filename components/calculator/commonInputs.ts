@@ -1,7 +1,8 @@
+import { useMemo, useState, useSyncExternalStore } from "react";
 import type { RateFrequency, WorkingPattern } from "../../lib/calculations/annualise";
 import { normalisePattern } from "../../lib/calculations/annualise";
 import type { PensionMethod } from "../../lib/calculations/pension";
-import { CURRENT_TAX_YEAR } from "../../lib/constants";
+import { defaultTaxYear } from "../../lib/constants";
 import type {
   NICategoryLetter,
   StudentLoanPlan,
@@ -34,8 +35,8 @@ export interface CommonInputs {
   employeePensionPercent: string;
 }
 
-export const DEFAULT_COMMON: CommonInputs = {
-  taxYear: CURRENT_TAX_YEAR,
+/** Defaults for every field except the tax year, which depends on the date. */
+export const DEFAULT_COMMON: Omit<CommonInputs, "taxYear"> = {
   rate: "500",
   frequency: "day",
   hoursPerWeek: "37.5",
@@ -115,3 +116,35 @@ export const MARRIAGE_ALLOWANCE = [
   { value: "receiving", label: "Receiving from partner" },
   { value: "transferring", label: "Transferring to partner" },
 ] as const;
+
+const neverChanges = () => () => {};
+
+/**
+ * Shared calculator state. The tax year follows today's date until the user
+ * picks one.
+ *
+ * The pages are prerendered, so the server passes the default it rendered with
+ * (`renderedTaxYear`). The first browser render uses the same value, so
+ * hydration matches. After that the browser's own date takes over, which only
+ * makes a difference when a build is older than the latest 6 April.
+ */
+export function useCommonInputs(
+  renderedTaxYear: TaxYear,
+  initial: Partial<Omit<CommonInputs, "taxYear">> = {},
+) {
+  const [chosen, setChosen] = useState<Omit<CommonInputs, "taxYear"> & { taxYear: TaxYear | null }>(
+    () => ({ ...DEFAULT_COMMON, ...initial, taxYear: null }),
+  );
+  const todaysYear = useSyncExternalStore(
+    neverChanges,
+    () => defaultTaxYear(),
+    () => renderedTaxYear,
+  );
+  const common = useMemo<CommonInputs>(
+    () => ({ ...chosen, taxYear: chosen.taxYear ?? todaysYear }),
+    [chosen, todaysYear],
+  );
+  const update = <K extends keyof CommonInputs>(key: K, value: CommonInputs[K]) =>
+    setChosen((prev) => ({ ...prev, [key]: value }));
+  return { common, update };
+}

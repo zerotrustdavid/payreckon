@@ -453,4 +453,51 @@ describe("relief at source", () => {
     const summed = ras.chartSegments.reduce((s, seg) => s + seg.value, 0);
     expect(summed).toBeCloseTo(ras.grossInput, 6);
   });
+
+  describe("extends the dividend bands too (#54)", () => {
+    // Worked by hand (2026/27, £115,000 revenue, personal-allowance salary):
+    //   Employer NI (12,570 - 5,000) x 15% = 1,135.50
+    //   Profit 115,000 - 12,570 - 1,135.50 = 101,294.50
+    //   Corporation tax 25,323.625 - 3/200 x 148,705.50 = 23,093.0425
+    //   Dividends 78,201.4575; salary uses the whole personal allowance.
+    // Without a contribution: 500 at 0%, 37,200 x 10.75% = 3,999.00,
+    //   40,501.4575 x 35.75% = 14,479.27; dividend tax 18,478.27.
+    // With 10% relief at source (gross 1,257), FA 2004 s192(4) lifts the basic
+    //   rate limit to 38,957: 500 at 0%, 38,457 x 10.75% = 4,134.1275,
+    //   39,244.4575 x 35.75% = 14,029.89; dividend tax 18,164.02.
+    // Saving 1,257 x (35.75% - 10.75%) = 314.25.
+    const company = (
+      pensionMethod: "none" | "relief-at-source",
+      region: "uk" | "scotland" = "uk",
+    ) =>
+      calculateLimitedCompany(
+        {
+          revenue: ASSIGNMENT,
+          salaryStrategy: "personal-allowance",
+          pensionMethod,
+          employeePensionPercent: 10,
+          region,
+        },
+        rates,
+      );
+    const pence = (value: number) => Math.round(value * 100);
+
+    it("charges the hand-worked dividend tax with and without the contribution", () => {
+      expect(pence(company("none").personal.dividendTax.total)).toBe(1_847_827);
+      expect(pence(company("relief-at-source").personal.dividendTax.total)).toBe(1_816_402);
+    });
+
+    it("costs the member 1,005.60 but gives back 314.25 in dividend tax", () => {
+      expect(company("relief-at-source").takeHome).toBeCloseTo(
+        company("none").takeHome - 1_005.6 + 314.25,
+        6,
+      );
+    });
+
+    it("applies the same UK dividend limits to a Scottish director (ITA 2007 s13(5))", () => {
+      expect(pence(company("relief-at-source", "scotland").personal.dividendTax.total)).toBe(
+        1_816_402,
+      );
+    });
+  });
 });

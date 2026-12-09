@@ -69,7 +69,7 @@ function reliefAtSourceRate(rates: TaxYearRates): number {
 /** Explains relief at source in a result's notes. */
 export function reliefAtSourceNote(rates: TaxYearRates): string {
   const percent = Math.round(reliefAtSourceRate(rates) * 100);
-  return `Relief at source: you pay your pension contribution less ${percent}% basic-rate tax relief, which your provider claims from HMRC and adds to your pension. Any higher-rate relief is reflected in the income tax figure, but you claim it through Self Assessment.`;
+  return `Relief at source: you pay your pension contribution less ${percent}% basic-rate tax relief, which your provider claims from HMRC and adds to your pension. Any extra relief from your wider basic-rate band is reflected in the income tax and dividend tax figures, but you claim it through Self Assessment.`;
 }
 
 /** Earnings the percentage applies to, honouring the qualifying-earnings band. */

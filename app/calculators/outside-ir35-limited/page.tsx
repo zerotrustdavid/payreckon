@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultTaxYear } from "../../../lib/constants";
 import { LimitedCompanyCalculator } from "../../../components/calculator/LimitedCompanyCalculator";
 
 export const metadata: Metadata = {
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function OutsideIR35Page() {
-  return <LimitedCompanyCalculator />;
+  return <LimitedCompanyCalculator defaultTaxYear={defaultTaxYear()} />;
 }
