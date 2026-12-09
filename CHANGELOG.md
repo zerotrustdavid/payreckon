@@ -3,6 +3,22 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.1.3] - 2026-12-09
+
+Directors who pay into a relief-at-source pension now get the full benefit on
+their dividends. Figures change only for the limited company calculator, or
+other dividends, with the pension method set to relief at source.
+
+### Fixed
+- **Relief-at-source pensions now widen the dividend tax bands as well.** A
+  relief-at-source contribution raises your basic rate and higher rate limits
+  by the gross contribution (Finance Act 2004 s192(4)), and dividends within
+  the basic rate limit are taxed at the dividend ordinary rate (Income Tax Act
+  2007 s13). The calculators already applied this to salary but not to
+  dividends. For a director on £115,000 revenue in 2026/27 paying 10% of a
+  £12,570 salary, dividend tax was £314.25 too high. The same applies to
+  Scottish taxpayers, whose dividends use the UK limits.
+
 ## [3.1.2] - 2026-12-09
 
 Corrects total capital and total tax in the umbrella calculator when an

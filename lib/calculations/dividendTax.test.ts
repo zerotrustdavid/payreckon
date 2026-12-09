@@ -95,3 +95,45 @@ describe("dividendTax — adjusted net income for the allowance taper", () => {
     expect(dividendTax(12_570, 100_000, rates2627).total).toBeCloseTo(27_842.5, 6);
   });
 });
+
+describe("dividendTax — relief-at-source band extension (#54)", () => {
+  const rates2627 = getRates("2026/27");
+  // FA 2004 s192(4) raises the basic AND higher rate limits by the gross
+  // contribution; ITA 2007 s13 charges dividends by those limits.
+  // Salary 12,570, dividends 200,000, allowance fully tapered (adjusted net
+  // income 202,570). Taxable salary 12,570 sits in the basic band first.
+
+  it("charges dividends against the unextended limits when there is no contribution", () => {
+    // Basic room 37,700 - 12,570 = 25,130: 500 at 0%, 24,630 x 10.75% = 2,647.725.
+    // Higher 125,140 - 37,700 = 87,440 x 35.75% = 31,259.80.
+    // Additional 200,000 - 25,130 - 87,440 = 87,430 x 39.35% = 34,403.705.
+    // Total 68,311.23.
+    const result = dividendTax(12_570, 200_000, rates2627, { adjustedNetIncome: 202_570 });
+    expect(result.total).toBeCloseTo(68_311.23, 6);
+  });
+
+  it("moves both limits up by the gross contribution", () => {
+    // Limits become 47,700 and 135,140.
+    // Basic room 35,130: 500 at 0%, 34,630 x 10.75% = 3,722.725.
+    // Higher 87,440 x 35.75% = 31,259.80 (the band is still 87,440 wide).
+    // Additional 200,000 - 35,130 - 87,440 = 77,430 x 39.35% = 30,468.705.
+    // Total 65,451.23: 10,000 moved from 39.35% to 10.75% saves 2,860.
+    const result = dividendTax(12_570, 200_000, rates2627, {
+      adjustedNetIncome: 202_570,
+      basicRateLimitExtension: 10_000,
+    });
+    expect(result.total).toBeCloseTo(65_451.23, 6);
+  });
+
+  it("ignores a missing or non-positive extension", () => {
+    const base = dividendTax(12_570, 200_000, rates2627, { adjustedNetIncome: 202_570 });
+    for (const extension of [0, -500, Number.NaN]) {
+      expect(
+        dividendTax(12_570, 200_000, rates2627, {
+          adjustedNetIncome: 202_570,
+          basicRateLimitExtension: extension,
+        }).total,
+      ).toBeCloseTo(base.total, 6);
+    }
+  });
+});

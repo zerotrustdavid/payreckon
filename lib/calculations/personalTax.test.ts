@@ -193,8 +193,15 @@ describe("personalTax — relief at source and adjusted net income", () => {
     expect(result.adjustedNetIncome).toBe(107_570);
     expect(result.incomeTax.allowance).toBe(8_785);
     expect(result.dividendTax.total).toBe(
-      dividendTax(12_570, 100_000, rates, { adjustedNetIncome: 107_570 }).total,
+      dividendTax(12_570, 100_000, rates, {
+        adjustedNetIncome: 107_570,
+        basicRateLimitExtension: 5_000,
+      }).total,
     );
     expect(result.dividendTax.total).not.toBe(dividendTax(12_570, 100_000, rates).total);
+    // By hand: 3,785 of salary is taxable; the basic rate limit is 42,700
+    // (FA 2004 s192(4)), leaving 38,915: 500 at 0%, 38,415 x 10.75% = 4,129.6125.
+    // The other 61,085 x 35.75% = 21,837.8875. Total 25,967.50.
+    expect(result.dividendTax.total).toBeCloseTo(25_967.5, 6);
   });
 });
