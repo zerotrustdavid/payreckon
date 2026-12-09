@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.3.1] - 2026-12-09
+
+No change to any figure.
+
+### Changed
+- **The privacy notice now states how long feedback is kept**: until the
+  problem or suggestion it raises has been dealt with, and in any case no more
+  than 12 months. UK data protection law asks for a stated period where one can
+  be given.
+
 ## [3.3.0] - 2026-12-09
 
 No change to any figure.
