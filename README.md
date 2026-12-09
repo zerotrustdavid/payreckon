@@ -65,6 +65,9 @@ that breaks contrast cannot land quietly.
 
 ## Development
 
+Use Node 24, the version set in `engines` in `package.json`. Vercel and CI
+both read it from there.
+
 ```bash
 npm install
 cp .env.example .env.local   # then fill in the Resend key (see below)
