@@ -7,6 +7,7 @@ import {
   type SalaryStrategy,
 } from "../../lib/calculations/scenarios";
 import { getRates } from "../../lib/constants";
+import type { TaxYear } from "../../lib/constants/types";
 import { Card } from "../ui/Card";
 import { FieldLabel } from "../ui/FieldLabel";
 import { NumberField } from "../ui/NumberField";
@@ -14,7 +15,7 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 import { SelectField } from "../ui/SelectField";
 import { CalculatorShell } from "./CalculatorShell";
 import { AdvancedFields, RateFields, TaxYearFields } from "./CommonFields";
-import { DEFAULT_COMMON, num, patternFrom, type CommonInputs } from "./commonInputs";
+import { num, patternFrom, useCommonInputs } from "./commonInputs";
 import { ResultsPanel } from "./ResultsPanel";
 
 const SALARY_STRATEGIES = [
@@ -29,8 +30,8 @@ const EXPENSE_PERIODS = [
   { value: "year", label: "Year" },
 ] as const;
 
-export function LimitedCompanyCalculator() {
-  const [common, setCommon] = useState<CommonInputs>(DEFAULT_COMMON);
+export function LimitedCompanyCalculator({ defaultTaxYear }: { defaultTaxYear: TaxYear }) {
+  const { common, update } = useCommonInputs(defaultTaxYear);
   const [salaryStrategy, setSalaryStrategy] =
     useState<SalaryStrategy>("personal-allowance");
   const [customSalary, setCustomSalary] = useState("12570");
@@ -44,8 +45,6 @@ export function LimitedCompanyCalculator() {
   const [ownership, setOwnership] = useState("100");
   const [badrGain, setBadrGain] = useState("0");
 
-  const update = <K extends keyof CommonInputs>(key: K, value: CommonInputs[K]) =>
-    setCommon((prev) => ({ ...prev, [key]: value }));
 
   const pattern = useMemo(() => patternFrom(common), [common]);
 

@@ -4,13 +4,14 @@ import { useMemo, useState } from "react";
 import { annualise } from "../../lib/calculations/annualise";
 import { calculateUmbrella } from "../../lib/calculations/scenarios";
 import { getRates } from "../../lib/constants";
+import type { TaxYear } from "../../lib/constants/types";
 import { Card } from "../ui/Card";
 import { FieldLabel } from "../ui/FieldLabel";
 import { NumberField } from "../ui/NumberField";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { CalculatorShell } from "./CalculatorShell";
 import { AdvancedFields, RateFields, TaxYearFields } from "./CommonFields";
-import { DEFAULT_COMMON, num, patternFrom, type CommonInputs } from "./commonInputs";
+import { num, patternFrom, useCommonInputs } from "./commonInputs";
 import { ResultsPanel } from "./ResultsPanel";
 
 const MARGIN_PERIODS = [
@@ -24,8 +25,8 @@ const HOLIDAY_METHODS = [
   { value: "accrued", label: "Accrued for later" },
 ] as const;
 
-export function UmbrellaCalculator() {
-  const [common, setCommon] = useState<CommonInputs>(DEFAULT_COMMON);
+export function UmbrellaCalculator({ defaultTaxYear }: { defaultTaxYear: TaxYear }) {
+  const { common, update } = useCommonInputs(defaultTaxYear);
   const [margin, setMargin] = useState("25");
   const [marginPeriod, setMarginPeriod] =
     useState<(typeof MARGIN_PERIODS)[number]["value"]>("week");
@@ -34,8 +35,6 @@ export function UmbrellaCalculator() {
     useState<(typeof HOLIDAY_METHODS)[number]["value"]>("advanced");
   const [employerPension, setEmployerPension] = useState("0");
 
-  const update = <K extends keyof CommonInputs>(key: K, value: CommonInputs[K]) =>
-    setCommon((prev) => ({ ...prev, [key]: value }));
 
   const pattern = useMemo(() => patternFrom(common), [common]);
 

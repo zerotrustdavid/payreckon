@@ -4,16 +4,16 @@ import { useMemo, useState } from "react";
 import { annualise } from "../../lib/calculations/annualise";
 import { calculatePaye } from "../../lib/calculations/scenarios";
 import { getRates } from "../../lib/constants";
+import type { TaxYear } from "../../lib/constants/types";
 import { Card } from "../ui/Card";
 import { NumberField } from "../ui/NumberField";
 import { CalculatorShell } from "./CalculatorShell";
 import { AdvancedFields, RateFields, TaxYearFields } from "./CommonFields";
-import { DEFAULT_COMMON, num, patternFrom, type CommonInputs } from "./commonInputs";
+import { num, patternFrom, useCommonInputs } from "./commonInputs";
 import { ResultsPanel } from "./ResultsPanel";
 
-export function PayeCalculator() {
-  const [common, setCommon] = useState<CommonInputs>({
-    ...DEFAULT_COMMON,
+export function PayeCalculator({ defaultTaxYear }: { defaultTaxYear: TaxYear }) {
+  const { common, update } = useCommonInputs(defaultTaxYear, {
     rate: "60000",
     frequency: "year",
   });
@@ -23,8 +23,6 @@ export function PayeCalculator() {
   const [taxableBenefits, setTaxableBenefits] = useState("0");
   const [employerPension, setEmployerPension] = useState("3");
 
-  const update = <K extends keyof CommonInputs>(key: K, value: CommonInputs[K]) =>
-    setCommon((prev) => ({ ...prev, [key]: value }));
 
   const pattern = useMemo(() => patternFrom(common), [common]);
 

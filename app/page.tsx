@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { annualise, perPeriod } from "../lib/calculations/annualise";
 import { CALCULATORS, calculateLimitedCompany } from "../lib/calculations/scenarios";
-import { CURRENT_TAX_YEAR, getRates, TAX_YEARS } from "../lib/constants";
+import { getRates, LATEST_TAX_YEAR, TAX_YEARS } from "../lib/constants";
 import { formatGBP } from "../lib/format";
 
 const PILLARS = [
@@ -47,7 +47,7 @@ export default function Home() {
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-end gap-10 px-5 py-20">
           <div className="max-w-2xl min-w-0 flex-1 basis-[480px]">
             <p className="text-sm font-medium text-accent">
-              Tax years {TAX_YEARS[0]} to {CURRENT_TAX_YEAR}
+              Tax years {TAX_YEARS[0]} to {LATEST_TAX_YEAR}
             </p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
               Work out what you actually keep

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultTaxYear } from "../../../lib/constants";
 import { UmbrellaCalculator } from "../../../components/calculator/UmbrellaCalculator";
 
 export const metadata: Metadata = {
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function InsideIR35Page() {
-  return <UmbrellaCalculator />;
+  return <UmbrellaCalculator defaultTaxYear={defaultTaxYear()} />;
 }

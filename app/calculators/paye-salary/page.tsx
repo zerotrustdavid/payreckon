@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultTaxYear } from "../../../lib/constants";
 import { PayeCalculator } from "../../../components/calculator/PayeCalculator";
 
 export const metadata: Metadata = {
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function PayeSalaryPage() {
-  return <PayeCalculator />;
+  return <PayeCalculator defaultTaxYear={defaultTaxYear()} />;
 }
