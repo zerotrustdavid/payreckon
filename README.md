@@ -69,7 +69,7 @@ that breaks contrast cannot land quietly.
 npm install
 cp .env.example .env.local   # then fill in the Resend key (see below)
 npm run dev      # http://localhost:3000
-npm test         # 155 unit tests covering the tax engine
+npm test         # unit tests covering the tax engine and feedback route
 npm run build    # production build
 npm run lint     # eslint
 npm run brand    # regenerate every logo asset and the brand kit zip
