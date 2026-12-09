@@ -19,6 +19,9 @@ export const metadata: Metadata = {
 
 // UK GDPR Articles 13 and 14 set out what this notice has to say:
 // https://www.legislation.gov.uk/eur/2016/679/article/13
+// Retention: Article 5(1)(e) keeps data no longer than necessary, and Article
+// 13(2)(a) asks for the period itself where one can be given:
+// https://www.legislation.gov.uk/eur/2016/679/article/5
 // The ICO's guide to the right to be informed:
 // https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/the-right-to-be-informed/
 export default function PrivacyPage() {
@@ -117,8 +120,8 @@ export default function PrivacyPage() {
 
       <LegalHeading>How long we keep it</LegalHeading>
       <Para>
-        We keep a feedback message for as long as it is useful for the problem
-        or suggestion it raises, and delete it once that has been dealt with.
+        We delete a feedback message once the problem or suggestion it raises
+        has been dealt with, and in any case within 12 months of receiving it.
         The copy in Resend&rsquo;s records is deleted automatically after the
         period Resend sets for our account. Request logs are kept by Vercel and
         Cloudflare for the short periods they set, and then deleted.

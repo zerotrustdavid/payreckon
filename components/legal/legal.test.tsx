@@ -83,6 +83,7 @@ describe("legal pages", () => {
   it("states the lawful basis, retention, rights and the ICO", () => {
     expect(privacy).toContain("legitimate interest");
     expect(privacy).toContain("How long we keep it");
+    expect(privacy).toContain("in any case within 12 months of receiving it");
     expect(privacy).toContain("Information Commissioner's Office");
     expect(privacy).toContain("acknowledge your complaint within 30 days");
   });
