@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import AccessibilityPage from "../../app/accessibility/page";
-import CookiesPage from "../../app/cookies/page";
+import CookiesPage, { metadata as cookiesMetadata } from "../../app/cookies/page";
 import PrivacyPage from "../../app/privacy/page";
 import sitemap from "../../app/sitemap";
 import TermsPage from "../../app/terms/page";
@@ -93,6 +93,23 @@ describe("legal pages", () => {
     expect(cookies).toContain("cf_clearance");
     expect(cookies).toContain("Network Error Logging");
     expect(cookies).toContain("does not show a cookie banner");
+  });
+
+  it("says Cloudflare's traffic figures come from its request logs", () => {
+    // Cloudflare's dashboard shows traffic totals, countries, browsers and the
+    // busiest network addresses, worked out from its own request logs. The
+    // pages must not claim there is no analytics of any kind.
+    expect(String(cookiesMetadata.description)).toContain(
+      "runs no analytics scripts or tracking",
+    );
+    expect(String(cookiesMetadata.description)).not.toContain(
+      "runs no analytics or tracking",
+    );
+    expect(cookies).toContain(
+      "worked out from its own request logs, so they need nothing stored on your device",
+    );
+    expect(privacy).toContain("Cloudflare also uses its logs to show us overall traffic figures");
+    expect(privacy).toContain("understanding how much it is used");
   });
 
   it("says the site is free, takes no payments and has no refund policy", () => {

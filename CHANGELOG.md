@@ -3,6 +3,18 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.3.2] - 2026-12-09
+
+No change to any figure.
+
+### Changed
+- **The privacy notice and cookie policy now mention Cloudflare's traffic
+  figures.** Cloudflare works out overall figures, such as requests per page
+  and the countries and browsers they come from, from its own request logs.
+  The privacy notice now says so and gives the reason they are used. The
+  cookie policy now says the site runs no analytics *scripts*, and that these
+  figures need nothing stored on your device.
+
 ## [3.3.1] - 2026-12-09
 
 No change to any figure.

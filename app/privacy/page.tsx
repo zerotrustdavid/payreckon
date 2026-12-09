@@ -75,6 +75,14 @@ export default function PrivacyPage() {
         to run the site, keep it secure and investigate faults.
       </Para>
       <Para>
+        Cloudflare also uses its logs to show us overall traffic figures, such
+        as how many requests each page receives, which countries and browsers
+        they come from, and which network addresses send the most requests. We
+        use these figures only to understand how much the site is used and to
+        spot abuse. They involve no script on the page and nothing stored on
+        your device.
+      </Para>
+      <Para>
         To stop the feedback form being abused, the site counts how many
         messages each network address sends in a 10 minute window. That count
         is held only in the server&rsquo;s working memory. It is not written to
@@ -82,7 +90,8 @@ export default function PrivacyPage() {
       </Para>
       <Para>
         Our lawful basis for this technical data is our legitimate interest in
-        running a secure and reliable website.
+        running a secure and reliable website and understanding how much it is
+        used.
       </Para>
 
       <LegalHeading>Who else handles it</LegalHeading>
