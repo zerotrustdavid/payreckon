@@ -3,6 +3,26 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.1.1] - 2026-12-09
+
+Corrects take-home pay for relief-at-source pensions in all three calculators.
+Figures change only when the pension method is relief at source.
+
+### Fixed
+- **Relief-at-source pensions no longer understate take-home pay.** The
+  calculators deducted the full gross contribution from take-home, but under
+  relief at source you pay it less 20% basic-rate tax relief, which your
+  provider claims from HMRC. On a £30,000 salary with a 5% contribution,
+  take-home was £300 too low. Total capital still counts the full gross
+  contribution, and the results now explain the relief.
+- **Adjusted net income now takes off the grossed-up relief-at-source
+  contribution,** so the personal allowance taper above £100,000 is measured
+  correctly, for income tax and for dividends.
+
+### Added
+- Dedicated tests for the pension calculation, with every expected figure
+  worked out by hand.
+
 ## [3.1.0] - 2026-12-09
 
 The feedback form now sends through the site's own server route, the homepage
