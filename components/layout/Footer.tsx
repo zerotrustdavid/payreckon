@@ -71,12 +71,6 @@ export function Footer() {
             >
               Report a problem
             </Link>
-            <Link
-              href="/brand"
-              className="mt-2 block text-sm text-muted transition-colors hover:text-ink"
-            >
-              Brand assets
-            </Link>
           </div>
         </div>
 

@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-12-09
+
+### Removed
+- **The Brand assets page.** The /brand page, its link in the footer, and the
+  downloadable logo files and brand kit zip are no longer on the site.
+  `npm run brand` now only regenerates the app icons and the social sharing
+  card, which are unchanged.
+
 ## [3.1.3] - 2026-12-09
 
 Directors who pay into a relief-at-source pension now get the full benefit on

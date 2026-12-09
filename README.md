@@ -72,7 +72,7 @@ npm run dev      # http://localhost:3000
 npm test         # unit tests covering the tax engine and feedback route
 npm run build    # production build
 npm run lint     # eslint
-npm run brand    # regenerate every logo asset and the brand kit zip
+npm run brand    # regenerate the app icons and social sharing card
 npm run palette  # check theme contrast and chart colour separation
 ```
 
