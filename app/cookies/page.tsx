@@ -11,7 +11,7 @@ import {
 export const metadata: Metadata = {
   title: "Cookie policy",
   description:
-    "PayReckon sets no cookies of its own and runs no analytics or tracking. The only cookie involved is a security cookie Cloudflare may set.",
+    "PayReckon sets no cookies of its own and runs no analytics scripts or tracking. The only cookie involved is a security cookie Cloudflare may set.",
 };
 
 // The Privacy and Electronic Communications Regulations 2003, reg 6 and
@@ -51,6 +51,13 @@ export default function CookiesPage() {
         so that network faults can be found and fixed. This is called Network
         Error Logging. The report contains technical details of the failed
         request, not anything you typed.
+      </Para>
+      <Para>
+        Cloudflare also shows us overall traffic figures for the site, such as
+        how many requests each page receives. These are worked out from its own
+        request logs, so they need nothing stored on your device. The{" "}
+        <InternalLink href="/privacy">privacy notice</InternalLink> explains
+        them.
       </Para>
       <Para>
         UK law does not require consent for storage that is strictly
