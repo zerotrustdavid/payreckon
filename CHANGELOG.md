@@ -3,6 +3,21 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.1.2] - 2026-12-09
+
+Corrects total capital and total tax in the umbrella calculator when an
+employer pension contribution is entered. Take-home pay does not change, and
+results with the default 0% employer pension are unaffected.
+
+### Fixed
+- **Umbrella employer pension now counts as your capital, not as tax.** The
+  calculator counted the employer pension contribution as tax and left it out
+  of total capital. On a £100,000 assignment with a 3% employer pension in
+  2026/27, total tax was £2,524.30 too high and total capital £2,524.30 too
+  low. The PAYE calculator already treated employer pension this way. The
+  contribution still appears under employment costs in the breakdown, and the
+  chart now shows it as pension.
+
 ## [3.1.1] - 2026-12-09
 
 Corrects take-home pay for relief-at-source pensions in all three calculators.
