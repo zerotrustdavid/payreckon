@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { SelectField } from "../ui/SelectField";
 import { TextareaField } from "../ui/TextareaField";
@@ -7,6 +8,7 @@ import { TextareaField } from "../ui/TextareaField";
 const ENDPOINT = "/api/feedback";
 const MAX_MESSAGE = 2000;
 const MIN_MESSAGE = 10;
+const MESSAGE_ID = "feedback-message";
 
 const TYPES = [
   { value: "accuracy", label: "A figure looks wrong" },
@@ -48,7 +50,13 @@ export function FeedbackForm() {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setAttempted(true);
-    if (tooShort || status.kind === "sending") return;
+    if (status.kind === "sending") return;
+    if (tooShort) {
+      // Move focus to the field once the error has rendered, so a screen
+      // reader announces the field with the error that now describes it.
+      requestAnimationFrame(() => document.getElementById(MESSAGE_ID)?.focus());
+      return;
+    }
 
     setStatus({ kind: "sending" });
 
@@ -135,7 +143,7 @@ export function FeedbackForm() {
 
       <div>
         <TextareaField
-          id="feedback-message"
+          id={MESSAGE_ID}
           label="Your message"
           hint="If a figure looks wrong, the inputs you used and the number you expected help most."
           placeholder="Tell us what you found…"
@@ -187,6 +195,23 @@ export function FeedbackForm() {
           No contact details are collected, so we cannot reply directly.
         </p>
       </div>
+
+      {/* Privacy information at the point of collection (UK GDPR Art 13):
+          https://www.legislation.gov.uk/eur/2016/679/article/13
+          The lawful basis is legitimate interests, not consent, so there is
+          deliberately no consent tick box. */}
+      <p className="text-xs leading-relaxed text-faint">
+        Please leave out your name and anything else that identifies you. Your
+        message is emailed to us through Resend and used only to fix and improve
+        PayReckon. The{" "}
+        <Link
+          href="/privacy"
+          className="underline underline-offset-2 transition-colors hover:text-ink"
+        >
+          privacy notice
+        </Link>{" "}
+        explains how it is handled and your rights.
+      </p>
     </form>
   );
 }

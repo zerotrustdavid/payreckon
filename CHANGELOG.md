@@ -3,6 +3,43 @@
 All notable changes to this project are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.3.0] - 2026-12-09
+
+No change to any figure.
+
+### Added
+- **Privacy notice, cookie policy, terms of use and accessibility statement**,
+  at /privacy, /cookies, /terms and /accessibility. Each describes what the
+  site actually does: the calculators send nothing anywhere, the feedback form
+  collects no contact details, and the only cookie involved is a security
+  cookie Cloudflare may set. PayReckon is free and takes no payments, so the
+  terms say there is no refund policy.
+- **Company details in the footer of every page**: who runs PayReckon, where
+  it is registered, its company number, registered office and an email
+  address, as UK company and e-commerce law require. Links to the four new
+  pages sit beside them.
+- **A page-not-found page** in the site's own style. The built-in one painted a
+  white page behind the header, which pulled the header text below AA
+  contrast.
+
+### Changed
+- **The feedback form says how a message is handled** before it is sent, asks
+  for nothing that identifies the sender, and links to the privacy notice.
+  There is no consent tick box, because the form does not rely on consent.
+- **Feedback errors are announced.** Sending a message that is too short now
+  moves focus to the message field, which a screen reader reads out with its
+  error. Every field's hint is now read out with the field too.
+- **Wording tightened where it claimed more than it could show.** Page
+  descriptions now say the calculators use published HMRC rates, rather than
+  "HMRC methodology", which could read as HMRC approval. The home page's
+  "Exact, not estimated" is now "Solved, not approximated", so it no longer
+  contradicts the disclaimer that the figures are estimates. The feedback page
+  now says where each rate's source is cited: beside it in the published
+  source code.
+- **Dark Reader and automatic dark modes leave the site alone.** PayReckon is
+  already dark. Darkening it again dropped the logo's bars to 1.43:1 against
+  their tile.
+
 ## [3.2.1] - 2026-12-09
 
 No change to any figure.

@@ -6,7 +6,7 @@ import { TAX_YEARS } from "../../lib/constants";
 export const metadata: Metadata = {
   title: "Contractor calculators",
   description:
-    "Inside IR35 umbrella, outside IR35 limited company and PAYE salary calculators, covering three UK tax years with HMRC methodology.",
+    "Inside IR35 umbrella, outside IR35 limited company and PAYE salary calculators, covering three UK tax years with published HMRC rates.",
 };
 
 export default function CalculatorsPage() {

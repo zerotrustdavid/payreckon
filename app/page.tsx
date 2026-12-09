@@ -6,7 +6,7 @@ import { formatGBP } from "../lib/format";
 
 const PILLARS = [
   {
-    title: "Exact, not estimated",
+    title: "Solved, not approximated",
     body: "Employer's NI, the Apprenticeship Levy and employer pension are solved against your assignment rate rather than approximated, so the figures reconcile to the penny.",
   },
   {
