@@ -1,9 +1,9 @@
 /**
  * PayReckon logo.
  *
- * The geometry here is the same source of truth as the downloadable brand files
- * in `public/brand/` — both come from `scripts/generate-brand-assets.mjs`. Keep
- * them in step: change the script, run `npm run brand`, mirror it here.
+ * The geometry here mirrors the app icons and social card, which come from
+ * `scripts/generate-brand-assets.mjs`. Keep them in step: change the script,
+ * run `npm run brand`, mirror it here.
  */
 export function Logo({
   compact = false,

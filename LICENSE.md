@@ -21,9 +21,9 @@ Without prior written permission from the copyright holder, you may not:
 - use it for any commercial purpose
 
 This applies to the calculation engine, the tax rate data and its citations,
-the user interface, the tooling in `scripts/`, and the PayReckon brand assets
-in `public/brand/`, which are trade marks of the author and are not covered by
-any permission granted above.
+the user interface, the tooling in `scripts/`, and the PayReckon name, logo
+and mark, which are trade marks of the author and are not covered by any
+permission granted above.
 
 ## Absence of a licence file is not permission
 
